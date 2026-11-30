@@ -1,10 +1,13 @@
-
 from pydantic import BaseModel, Field
 
 
 class StudentInput(BaseModel):
     studytime: int = Field(ge=1, le=4)
-    failures: int = Field(ge=0, le=4)
+    failures: int = Field(ge=0, le=3)
     absences: int = Field(ge=0)
-    G1: int = Field(ge=0, le=20)
-    G2: int = Field(ge=0, le=20)
+    Medu: int = Field(ge=0, le=4)
+    Fedu: int = Field(ge=0, le=4)
+    traveltime: int = Field(ge=1, le=4)
+    goout: int = Field(ge=1, le=5)
+    health: int = Field(ge=1, le=5)
+    freetime: int = Field(ge=1, le=5)

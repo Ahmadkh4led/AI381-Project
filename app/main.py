@@ -1,19 +1,11 @@
-from pathlib import Path
-
-import joblib
-import pandas as pd
 from fastapi import FastAPI
 from app.schemas import StudentInput
+import pandas as pd
+import joblib
 
-app = FastAPI(
-    title="Student Performance Prediction API",
-    version="1.0.0"
-)
+app = FastAPI(title="Student Performance Prediction")
 
-BASE_DIR = Path(__file__).resolve().parents[1]
-MODEL_PATH = BASE_DIR / "models" / "model.joblib"
-
-model = joblib.load(MODEL_PATH)
+model = joblib.load("models/model.joblib")
 
 
 @app.get("/health")
@@ -23,11 +15,10 @@ def health():
 
 @app.post("/predict")
 def predict(student: StudentInput):
-    data = pd.DataFrame([student.model_dump()])
+    features = pd.DataFrame([student.model_dump()])
 
-    prediction = int(model.predict(data)[0])
+    prediction = float(model.predict(features)[0])
 
     return {
-        "prediction": prediction,
-        "result": "Pass" if prediction == 1 else "Fail"
+        "predicted_grade": round(prediction, 2)
     }
