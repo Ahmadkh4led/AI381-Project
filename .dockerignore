@@ -6,3 +6,10 @@ __pycache__/
 *.pyc
 .env
 .env.*
+
+data/
+mlruns/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+tests/

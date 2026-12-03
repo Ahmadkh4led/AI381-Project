@@ -1,5 +1,3 @@
-
-
 name: CI
 
 on:
@@ -8,6 +6,7 @@ on:
       - main
       - team-application
       - team-devops
+      - integration-check
 
   pull_request:
     branches:

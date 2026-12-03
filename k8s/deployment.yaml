@@ -20,7 +20,8 @@ spec:
     spec:
       containers:
         - name: student-performance-api
-          image: ghcr.io/OWNER/REPOSITORY:latest
+          image: student-performance-api:latest
+          imagePullPolicy: Never
           ports:
             - containerPort: 8000
           resources:
