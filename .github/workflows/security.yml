@@ -1,1 +1,29 @@
 
+name: Security Scan
+
+on:
+  push:
+    branches:
+      - main
+      - team-devops
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  trivy-scan:
+    name: Scan for Vulnerabilities
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          exit-code: '0'
+          severity: CRITICAL,HIGH
