@@ -1,24 +1,51 @@
-\# System Architecture
+# System Architecture
 
-This diagram illustrates the architecture of the AI381 Production-Grade ML Service.
+This diagram illustrates the architecture of the AI381 Production-Grade ML Service, including model training, experiment tracking, model promotion, API serving, and deployment.
 
 ```mermaid
 flowchart TD
-    A[User / Client] --> B[FastAPI Service]
-    B --> C[Input Validation]
-    C --> D[ML Model]
-    D --> E[Prediction Response]
-    E --> A
+    subgraph ML["Machine Learning Pipeline"]
+        A[Student Performance Dataset] --> B[Training Pipeline]
+        B --> C[Model Evaluation]
+        C --> D[MLflow Tracking]
+        D --> E[Model Promotion Gate]
+        E --> F[Champion Model]
+    end
 
-    B --> F[/health Endpoint/]
+    subgraph APP["Application Layer"]
+        G[FastAPI Service] --> H[Input Validation]
+        H --> I[Champion Model]
+        I --> J[Prediction Response]
+        G --> K[/health Endpoint/]
+    end
 
-    G[Training Pipeline] --> H[MLflow Tracking]
-    H --> I[Model Promotion Gate]
-    I --> J[Champion Model]
-    J --> D
+    F --> L[models/model.joblib]
+    L --> G
 
-    K[Docker Image] --> B
-    L[GitHub Actions CI/CD] --> K
-    L --> M[GHCR]
-    M --> N[Kubernetes / Minikube]
-    N --> B
+    subgraph DEVOPS["DevOps and CI/CD"]
+        M[GitHub Repository] --> N[GitHub Actions]
+        N --> O[CI Tests]
+        N --> P[Trivy Security Scan]
+        N --> Q[Publish Workflow]
+        Q --> R[Docker Build]
+        R --> S[GHCR]
+    end
+
+    S --> T[Kubernetes / Minikube]
+    T --> G
+
+    U[User / Client] --> G
+    J --> U
+```
+
+## Architecture Overview
+
+- **Dataset and Training:** The Student Performance Dataset is used to train and evaluate regression models.
+- **MLflow:** Tracks experiments, model parameters, metrics, and model artifacts.
+- **Model Promotion Gate:** Selects and promotes the best-performing model based on the configured MAE improvement threshold.
+- **Champion Model:** The promoted model is saved as `models/model.joblib` and loaded by the FastAPI application.
+- **FastAPI:** Provides `/health` and `/predict` endpoints and validates incoming prediction requests.
+- **Docker:** Packages the FastAPI application and the trained model into a container image.
+- **GitHub Actions:** Runs automated tests, performs security scanning with Trivy, and builds and publishes the Docker image.
+- **GHCR:** Stores the published Docker image.
+- **Kubernetes / Minikube:** Deploys the application using the image published to GHCR.
