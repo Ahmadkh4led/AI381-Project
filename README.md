@@ -156,17 +156,19 @@ Start Minikube:
 minikube start --driver=docker
 ```
 
-Load the locally built Docker image:
-
-```bash
-minikube image load student-performance-api:latest
-```
-
 Apply the Kubernetes manifests:
 
 ```bash
 kubectl apply -f k8s/
 ```
+
+The Kubernetes Deployment uses the Docker image published to GitHub Container Registry (GHCR):
+
+```text
+ghcr.io/ahmadkh4led/ai381-project:latest
+```
+
+Kubernetes pulls the image from GHCR using the configured image pull policy.
 
 Check the deployment:
 
@@ -190,7 +192,7 @@ In another terminal, check the API:
 curl http://localhost:8002/health
 ```
 
-Interactive documentation:
+Interactive API documentation:
 
 ```text
 http://localhost:8002/docs
@@ -200,11 +202,13 @@ http://localhost:8002/docs
 
 GitHub Actions workflows are provided for:
 
-- Automated testing on pushes and pull requests.
-- Security vulnerability scanning using Trivy.
+- Automated testing on pushes to `main`, `team-application`, `team-devops`, and `integration-check`, and pull requests targeting `main`.
+- Security vulnerability scanning using Trivy on pushes to `main`, `team-devops`, and `integration-check`, and pull requests targeting `main`.
 - Docker image building and publishing to GitHub Container Registry (GHCR).
 
-The image publishing workflow runs on pushes to the main branch or through manual workflow dispatch.
+The image publishing workflow runs on pushes to `main` and `integration-check`, or through manual workflow dispatch.
+
+The published Docker image is used by the Kubernetes Deployment.
 
 ## 14. Project Documentation
 
