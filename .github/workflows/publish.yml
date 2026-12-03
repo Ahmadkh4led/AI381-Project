@@ -1,9 +1,11 @@
+
 name: Build and Publish Docker Image
 
 on:
   push:
     branches:
       - main
+      - integration-check
   workflow_dispatch:
 
 permissions:
