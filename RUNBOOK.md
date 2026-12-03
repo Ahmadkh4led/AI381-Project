@@ -1,4 +1,3 @@
-
 # Runbook - Student Performance Prediction
 
 ## 1. Project Overview
@@ -85,39 +84,24 @@ http://localhost:8000/docs
 
 ## 5. Deploy to Minikube
 
-Start Minikube:
+Start Minikube using Docker:
 
 ```bash
-minikube start
+minikube start --driver=docker
 ```
 
-### Option A: Use a Locally Built Docker Image
+The Kubernetes Deployment uses the Docker image published to GitHub Container Registry (GHCR):
 
-Load the local image into Minikube:
+```text
+ghcr.io/ahmadkh4led/ai381-project:latest
+```
+
+The deployment configuration uses `imagePullPolicy: Always` to pull the image from GHCR.
+
+Apply the Kubernetes manifests:
 
 ```bash
-minikube image load student-performance-api:latest
-```
-
-Make sure the image field in `k8s/deployment.yaml` matches:
-
-```yaml
-image: student-performance-api:latest
-```
-
-### Option B: Use a Published GHCR Image
-
-Use the actual published image from GitHub Container Registry (GHCR).
-
-Update the image field in `k8s/deployment.yaml` to the published image name and tag.
-
-### Apply Kubernetes Manifests
-
-Apply the deployment and service:
-
-```bash
-kubectl apply -f k8s/deployment.yaml
-kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/
 ```
 
 Check the deployment:
@@ -136,13 +120,31 @@ kubectl rollout status deployment/student-performance-api
 
 ## 6. Access the API
 
-Access the service using:
+Access the Kubernetes service using port forwarding:
 
 ```bash
-minikube service student-performance-service
+kubectl port-forward service/student-performance-service 8002:8000
 ```
 
-Open the `/docs` endpoint to test the prediction API.
+Keep the port-forward terminal running.
+
+In another terminal, check the health endpoint:
+
+```bash
+curl http://localhost:8002/health
+```
+
+Expected response:
+
+```json
+{"status":"ok"}
+```
+
+Open the interactive API documentation:
+
+```text
+http://localhost:8002/docs
+```
 
 ## 7. Monitoring and Troubleshooting
 
@@ -193,6 +195,8 @@ kubectl rollout status deployment/student-performance-api
 ```
 
 ## 9. Cleanup
+
+Stop the port-forward process using `Ctrl+C` in its terminal.
 
 Delete the Kubernetes resources:
 
