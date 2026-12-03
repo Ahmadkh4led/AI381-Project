@@ -1,0 +1,33 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: student-performance-api
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: student-performance-api
+
+  template:
+    metadata:
+      labels:
+        app: student-performance-api
+
+    spec:
+      containers:
+        - name: student-performance-api
+          image: ghcr.io/ahmadkh4led/ai381-project:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"

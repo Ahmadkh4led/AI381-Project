@@ -1,1 +1,10 @@
-
+pandas
+numpy
+scikit-learn
+joblib
+fastapi
+uvicorn
+pydantic
+mlflow==3.18.0
+pytest
+httpx

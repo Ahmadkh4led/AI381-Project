@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.git/
+.gitignore
+*.pyc
+.env
+.env.*
+
+data/
+mlruns/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+tests/

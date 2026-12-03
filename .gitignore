@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+mlruns/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+
+minikube-linux-amd64
