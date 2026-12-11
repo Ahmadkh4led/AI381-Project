@@ -101,6 +101,14 @@ Example response:
 ```
 
 The predicted value may vary depending on the trained model.
+### Input Validation and Error Handling
+
+The prediction endpoint validates incoming student data and rejects invalid input, including missing fields, incorrect data types, out-of-range values, and unexpected fields.
+
+- HTTP 422: Returned for invalid prediction requests.
+- HTTP 500: Returned when an unexpected prediction error occurs.
+- Internal errors are logged without exposing exception details to API users.
+
 
 ## 9. Automated Testing
 
@@ -110,9 +118,28 @@ Run the automated tests:
 python -m pytest -v
 ```
 
-The project includes 10 automated API tests covering health checks, valid predictions, input validation, and invalid requests.
+The project includes 14 automated tests covering:
 
-Latest local test result: 10 tests passed.
+- Health endpoint functionality.
+- Valid prediction requests.
+- Prediction output range.
+- Deterministic predictions.
+- Input validation and numeric ranges.
+- Missing required fields.
+- Empty requests.
+- Strict integer validation.
+- Rejection of unexpected fields.
+- Prediction failure handling.
+- Safe error responses.
+- Application error logging.
+
+The tests are distributed as follows:
+
+- 13 prediction API tests.
+- 1 health endpoint test.
+
+Latest local test result: **14 tests passed, 2 warnings.**
+
 
 ## 10. MLflow Dashboard
 
