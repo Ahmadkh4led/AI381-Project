@@ -310,6 +310,8 @@ When GitOps is active, deployment configuration changes should be committed to G
 
 Argo CD was successfully tested using the sally-devops branch before integration into main.
 
+After merging the changes, the Argo CD application was configured to track the main branch. Synchronization was successfully verified with Synced and Healthy status.
+
 The current configuration synchronizes Kubernetes manifests. Publishing a new image under the same latest tag does not automatically guarantee a new rollout.
 
 ## 12. Automatic Recovery Test
@@ -351,15 +353,62 @@ With one replica, temporary service interruption is possible during pod recovery
 | Kubernetes deployment and service | Passed |
 | Health probes | Passed |
 | Argo CD synchronization on sally-devops | Synced and Healthy |
+| Argo CD synchronization on main | Synced and Healthy |
 | Automatic pod recovery | Passed |
 | Health endpoint after recovery | Passed |
 | Rolling update configuration | Verified |
-| Rolling update execution | Started; final verification pending |
-| Security configuration | Added; runtime verification pending |
+| Rolling update execution | Successfully completed |
+| Container security settings | Verified on running pod |
+| Final health endpoint test | Passed |
+| Final prediction endpoint test | HTTP 200 - predicted grade: 8.49 |
 
 During the rolling update test, the old pod remained ready while Kubernetes created a new pod.
 
-The final readiness check was interrupted by a Kubernetes connection timeout.
+After connectivity was restored, the deployment successfully completed its rollout, and the new pod reached 1/1 Running.
+
+The running pod confirmed that privilege escalation was disabled and all additional Linux capabilities were dropped.
+
+The Argo CD application was successfully configured to track the main branch and reported Synced and Healthy status.
+
+Both API endpoints were successfully tested through the Kubernetes service on port 8002.
+
+### Final Prediction Test
+
+The following input was submitted through the FastAPI interactive documentation:
+
+```json
+{
+  "studytime": 1,
+  "failures": 3,
+  "absences": 0,
+  "Medu": 4,
+  "Fedu": 4,
+  "traveltime": 1,
+  "goout": 1,
+  "health": 1,
+  "freetime": 1
+}
+```
+
+HTTP response status:
+
+```text
+200 OK
+```
+
+Response body:
+
+```json
+{
+  "predicted_grade": 8.49
+}
+```
+
+This confirms that the deployed API successfully processed a prediction request after the Kubernetes reliability and security updates.
+
+Final validation was completed on December 11, 2026.
+
+The pod recorded two container restarts. Their cause and the root cause of the intermittent Kubernetes connection timeouts remain unconfirmed.
 
 ## 14. Troubleshooting Notes
 
@@ -391,6 +440,8 @@ minikube start --driver=docker
 
 The connection issue later recurred. Its root cause has not been confirmed.
 
+During final validation, Minikube was running, the Kubernetes node was Ready, and the API server was accessible.
+
 Do not delete the Minikube cluster as the first troubleshooting step.
 
 ### Deployment Verification
@@ -413,10 +464,28 @@ Verify Argo CD synchronization:
 kubectl get applications -n argocd
 ```
 
-Check the applied container security settings:
+Verify the GitOps target branch:
+
+```bash
+kubectl get application student-performance -n argocd -o jsonpath='{.spec.source.targetRevision}'
+```
+
+Expected result:
+
+```text
+main
+```
+
+Check the applied security configuration:
 
 ```bash
 kubectl get deployment student-performance-api -o yaml
+```
+
+Inspect the running application pod:
+
+```bash
+kubectl get pods -l app=student-performance-api -o yaml
 ```
 
 Finally, verify the health and prediction endpoints through the Kubernetes service.
