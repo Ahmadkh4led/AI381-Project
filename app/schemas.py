@@ -1,7 +1,10 @@
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel, ConfigDict, Field
 
 class StudentInput(BaseModel):
+    model_config = ConfigDict(
+        strict=True,
+        extra="forbid"
+    )
     studytime: int = Field(ge=1, le=4)
     failures: int = Field(ge=0, le=3)
     absences: int = Field(ge=0)

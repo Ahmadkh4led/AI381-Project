@@ -1,4 +1,6 @@
+
 from fastapi.testclient import TestClient
+from unittest.mock import patch
 from app.main import app
 
 client = TestClient(app)
@@ -62,3 +64,41 @@ def test_missing_feature():
 
 def test_empty_input():
     assert client.post("/predict", json={}).status_code == 422
+
+
+# New input validation tests
+
+def test_string_input():
+    data = {**VALID_INPUT, "studytime": "3"}
+    response = client.post("/predict", json=data)
+    assert response.status_code == 422
+
+
+def test_float_input():
+    data = {**VALID_INPUT, "studytime": 3.5}
+    response = client.post("/predict", json=data)
+    assert response.status_code == 422
+
+
+def test_extra_field():
+    data = {**VALID_INPUT, "unknown_field": 10}
+    response = client.post("/predict", json=data)
+    assert response.status_code == 422
+
+
+# Prediction error handling test
+
+def test_prediction_failure(caplog):
+    with caplog.at_level("ERROR"):
+        with patch(
+            "app.main.model.predict",
+            side_effect=RuntimeError("Internal test error")
+        ):
+            response = client.post("/predict", json=VALID_INPUT)
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": "Prediction failed. Please try again later."
+    }
+    assert "Internal test error" not in response.text
+    assert "Prediction failed" in caplog.text
