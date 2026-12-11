@@ -1,4 +1,3 @@
-
 apiVersion: apps/v1
 kind: Deployment
 
@@ -22,8 +21,10 @@ spec:
         - name: student-performance-api
           image: ghcr.io/ahmadkh4led/ai381-project:latest
           imagePullPolicy: Always
+
           ports:
             - containerPort: 8000
+
           resources:
             requests:
               memory: "128Mi"
@@ -31,3 +32,27 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 30
+            timeoutSeconds: 2
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
